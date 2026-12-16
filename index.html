@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>XO Notebook Pastel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,500;0,700;1,600&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #fde8ef;
+      font-family: 'Mali', 'Patrick Hand', cursive, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #4a3b42;
+    }
+
+    /* แถบควบคุมด้านบน */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+    select, button {
+      font-family: 'Mali', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 2.5px solid #f48fb1;
+      background: #fff;
+      color: #6d4c5b;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #f48fb1;
+      transition: transform 0.08s;
+    }
+    button:active { transform: translateY(2px); box-shadow: 0 1px 0 #f48fb1; }
+    button.pink-btn { background: #ff8fb1; color: #fff; border-color: #e06d92; box-shadow: 0 3px 0 #e06d92; }
+
+    .score-pill {
+      background: #fff;
+      border: 2px dashed #a3d977;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #556b43;
+    }
+
+    /* ตัวกระดาษสมุดโน้ตกรอบชมพู */
+    .notebook-frame {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      aspect-ratio: 1 / 1.04;
+      background-color: #fffdfd;
+      border: 14px solid #f7a8c4;
+      border-radius: 18px;
+      box-shadow: 0 14px 30px rgba(219, 112, 147, 0.25);
+      overflow: hidden;
+      /* เส้นบรรทัดสมุดโน้ตสีฟ้าอ่อน + เส้นคั่นหน้าสีชมพูซ้ายมือ */
+      background-image:
+        linear-gradient(90deg, transparent 42px, #f8b4cb 42px, #f8b4cb 44px, transparent 44px),
+        repeating-linear-gradient(180deg, transparent 0px, transparent 27px, #d8ecfa 27px, #d8ecfa 29px);
+    }
+
+    /* สติกเกอร์และข้อความลายมือตกแต่งรอบสมุด */
+    .doodle {
+      position: absolute;
+      pointer-events: none;
+    }
+    .mascot {
+      top: 8px;
+      left: 10px;
+      width: 78px;
+      height: 78px;
+      z-index: 2;
+    }
+    .txt-top-left {
+      top: 32px;
+      left: 88px;
+      color: #8cc665;
+      font-size: 20px;
+      font-weight: 700;
+      transform: rotate(-11deg);
+    }
+    .txt-wleee {
+      top: 78px;
+      left: 56px;
+      color: #95cf6e;
+      font-size: 21px;
+      font-weight: 700;
+      transform: rotate(9deg);
+    }
+    .txt-solucky {
+      top: 132px;
+      left: 12px;
+      color: #fff;
+      -webkit-text-stroke: 1px #8c7a82;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .love-badge {
+      top: 8px;
+      right: 12px;
+      text-align: right;
+      line-height: 0.85;
+      z-index: 2;
+    }
+    .love-letters {
+      font-size: 44px;
+      font-weight: 800;
+      color: #f48fb1;
+      text-shadow: 2px 2px 0 #fff, -1px -1px 0 #e06d92;
+      letter-spacing: -2px;
+    }
+    .lucky-stack {
+      position: absolute;
+      top: 46px;
+      right: 54px;
+      font-size: 11px;
+      line-height: 1;
+      color: #a18894;
+      font-weight: 700;
+    }
+    .star-burst {
+      top: 185px;
+      left: 34px;
+      width: 54px;
+      height: 54px;
+    }
+    .txt-right-bottom {
+      bottom: 88px;
+      right: 26px;
+      color: #f48fb1;
+      font-size: 18px;
+      font-weight: 700;
+      transform: rotate(-8deg);
+    }
+    .txt-sub-bottom {
+      bottom: 36px;
+      right: 36px;
+      color: #f69ab9;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .txt-catch {
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #95cf6e;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* สติกเกอร์ใบโคลเวอร์ & หัวใจเล็กๆ */
+    .sticker-clover {
+      width: 22px;
+      height: 22px;
+    }
+    .sticker-heart {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* กระดาน XO ตรงกลาง */
+    .board-area {
+      position: absolute;
+      top: 43%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 294px;
+      height: 294px;
+      z-index: 3;
+    }
+    .grid-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .cells-grid {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+    }
+    .cell {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .cell:active { transform: none; box-shadow: none; }
+    .cell:hover:not(.filled) {
+      background: rgba(244, 143, 177, 0.12);
+      border-radius: 14px;
+    }
+
+    /* กล่องแชทแซวด้านล่างซ้ายเหมือนในรูป */
+    .chat-box {
+      position: absolute;
+      bottom: 34px;
+      left: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 4;
+      max-width: 260px;
+    }
+    .chat-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .chat-row.me {
+      align-self: flex-end;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid #d1d5db;
+      background: #334155;
+      color: #fff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bubble-them {
+      background: #f3f4f6;
+      color: #1f2937;
+      padding: 6px 12px;
+      border-radius: 16px 16px 16px 4px;
+      font-size: 12.5px;
+      font-family: sans-serif;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .bubble-me {
+      background: #1d9bf0;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 16px 16px 4px 16px;
+      font-size: 12.5px;
+      font-family: sans-serif;
+      box-shadow: 0 2px 6px rgba(29, 155, 240, 0.25);
+    }
+
+    /* ป้ายสถานะตาเดิน */
+    .turn-tag {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #f48fb1;
+      padding: 3px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #d85a84;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <select id="modeSelect" onchange="resetAll()">
+      <option value="bot">เล่นกับบอท (X = ชมพู, O = เขียว)</option>
+      <option value="pvp">เล่น 2 คน (X vs O)</option>
+    </select>
+    <button class="pink-btn" onclick="resetBoard()">เริ่มตาใหม่</button>
+    <div class="score-pill">X: <span id="sx">0</span> | เสมอ: <span id="sd">0</span> | O: <span id="so">0</span></div>
+  </div>
+
+  <div class="notebook-frame">
+    <!-- ป้ายบอกตาเดิน -->
+    <div class="turn-tag" id="turnTag">ตาของ X (สีชมพู)</div>
+
+    <!-- มาสคอตมุมซ้ายบน -->
+    <svg class="doodle mascot" viewBox="0 0 100 100">
+      <path d="M50 8 C62 8 68 20 79 23 C90 26 93 38 87 49 C93 60 88 73 77 77 C72 88 60 92 50 85 C40 92 28 88 23 77 C12 73 7 60 13 49 C7 38 10 26 21 23 C32 20 38 8 50 8 Z" fill="#fff3b0" stroke="#3b2f35" stroke-width="3"/>
+      <ellipse cx="50" cy="52" rx="26" ry="22" fill="#ffffff" stroke="#3b2f35" stroke-width="2.5"/>
+      <ellipse cx="38" cy="48" rx="4.5" ry="3.2" fill="#3b2f35"/>
+      <circle cx="37" cy="47" r="1.2" fill="#fff"/>
+      <ellipse cx="62" cy="48" rx="4.5" ry="3.2" fill="#3b2f35"/>
+      <circle cx="61" cy="47" r="1.2" fill="#fff"/>
+      <circle cx="50" cy="55" r="2.2" fill="#3b2f35"/>
+    </svg>
+
+    <!-- ข้อความลายมือตกแต่ง -->
+    <div class="doodle txt-top-left" id="topLeftQuote">kak inoo bot!</div>
+    <div class="doodle txt-wleee">wleee</div>
+    <div class="doodle txt-solucky">so lucky!</div>
+
+    <!-- ป้าย LOVE มุมขวาบน -->
+    <div class="doodle love-badge">
+      <div class="love-letters">L💛<br>VE</div>
+      <div class="lucky-stack">lucky<br>lucky<br>lucky</div>
+    </div>
+
+    <!-- ดาวเหลืองซ้ายมือ -->
+    <svg class="doodle star-burst" viewBox="0 0 100 100">
+      <polygon points="50,4 61,32 90,18 72,44 98,60 68,66 78,95 52,75 28,96 36,66 6,62 32,45 14,19 43,32" fill="#ffd43b"/>
+    </svg>
+
+    <!-- สติกเกอร์โคลเวอร์และหัวใจรอบกระดาษ -->
+    <svg class="doodle sticker-clover" style="top:22px; left:186px;" viewBox="0 0 40 40">
+      <circle cx="14" cy="14" r="8" fill="#8cc665" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="26" cy="14" r="8" fill="#8cc665" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="14" cy="26" r="8" fill="#8cc665" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="26" cy="26" r="8" fill="#8cc665" stroke="#3b2f35" stroke-width="2"/>
+    </svg>
+    <svg class="doodle sticker-clover" style="bottom:32px; left:68px;" viewBox="0 0 40 40">
+      <circle cx="14" cy="14" r="8" fill="#95cf6e" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="26" cy="14" r="8" fill="#95cf6e" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="14" cy="26" r="8" fill="#95cf6e" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="26" cy="26" r="8" fill="#95cf6e" stroke="#3b2f35" stroke-width="2"/>
+    </svg>
+    <svg class="doodle sticker-clover" style="bottom:145px; right:48px;" viewBox="0 0 40 40">
+      <circle cx="14" cy="14" r="8" fill="#8cc665" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="26" cy="14" r="8" fill="#8cc665" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="14" cy="26" r="8" fill="#8cc665" stroke="#3b2f35" stroke-width="2"/>
+      <circle cx="26" cy="26" r="8" fill="#8cc665" stroke="#3b2f35" stroke-width="2"/>
+    </svg>
+    <svg class="doodle sticker-heart" style="top:150px; left:14px;" viewBox="0 0 32 32">
+      <path d="M16 28 C16 28 3 19 3 10 A7 7 0 0 1 16 7 A7 7 0 0 1 29 10 C29 19 16 28 16 28 Z" fill="#f7a8c4" stroke="#3b2f35" stroke-width="2"/>
+    </svg>
+    <svg class="doodle sticker-heart" style="bottom:155px; left:72px;" viewBox="0 0 32 32">
+      <path d="M16 28 C16 28 3 19 3 10 A7 7 0 0 1 16 7 A7 7 0 0 1 29 10 C29 19 16 28 16 28 Z" fill="#f7a8c4" stroke="#3b2f35" stroke-width="2"/>
+    </svg>
+
+    <!-- ข้อความลายมือด้านล่างขวา -->
+    <div class="doodle txt-right-bottom" id="bottomRightQuote">hannie, aku top kamu</div>
+    <div class="doodle txt-sub-bottom">ayo kita beli cheesecake<br>yang banyak</div>
+    <div class="doodle txt-catch">💚 catch my luck! 🍀</div>
+
+    <!-- กระดาน XO ลายเส้นชอล์ก + เส้นขีดชนะ -->
+    <div class="board-area">
+      <svg class="grid-svg" viewBox="0 0 300 300">
+        <defs>
+          <filter id="crayon">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6"/>
+          </filter>
+        </defs>
+        <!-- เส้นตาราง 4 เส้นสีดำลายมือ -->
+        <g stroke="#2d2629" stroke-width="4.5" stroke-linecap="round" filter="url(#crayon)">
+          <line x1="100" y1="8" x2="102" y2="292"/>
+          <line x1="200" y1="8" x2="198" y2="292"/>
+          <line x1="8" y1="100" x2="292" y2="102"/>
+          <line x1="8" y1="200" x2="292" y2="198"/>
+        </g>
+        <!-- เส้นขีดฆ่าตอนชนะ -->
+        <line id="winStrike" x1="0" y1="0" x2="0" y2="0" stroke="#f7a8c4" stroke-width="8" stroke-linecap="round" filter="url(#crayon)" visibility="hidden"/>
+      </svg>
+
+      <div class="cells-grid" id="cellsGrid"></div>
+    </div>
+
+    <!-- กล่องแชทแซวกันด้านล่างซ้าย -->
+    <div class="chat-box" id="chatBox">
+      <div class="chat-row">
+        <div class="avatar">🐻</div>
+        <div class="bubble-them" id="chatThem">ใครแพ้เลี้ยงชีสเค้กนะ!</div>
+      </div>
+      <div class="chat-row me">
+        <div class="bubble-me" id="chatMe">มาดิ ไม่กลัวหรอก!</div>
+        <div class="avatar">🐰</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WIN_LINES = [
+      { cells: [0, 1, 2], coords: [16, 50, 284, 50] },
+      { cells: [3, 4, 5], coords: [16, 150, 284, 150] },
+      { cells: [6, 7, 8], coords: [16, 250, 284, 250] },
+      { cells: [0, 3, 6], coords: [50, 16, 50, 284] },
+      { cells: [1, 4, 7], coords: [150, 16, 150, 284] },
+      { cells: [2, 5, 8], coords: [250, 16, 250, 284] },
+      { cells: [0, 4, 8], coords: [20, 20, 280, 280] },
+      { cells: [2, 4, 6], coords: [280, 20, 20, 280] }
+    ];
+
+    let board = Array(9).fill("");
+    let turn = "X";
+    let finished = false;
+    let sx = 0, so = 0, sd = 0;
+
+    const gridEl = document.getElementById("cellsGrid");
+    const strikeEl = document.getElementById("winStrike");
+    const turnTagEl = document.getElementById("turnTag");
+    const chatThemEl = document.getElementById("chatThem");
+    const chatMeEl = document.getElementById("chatMe");
+
+    function svgX() {
+      return `
+        <svg width="74" height="74" viewBox="0 0 80 80">
+          <g stroke="#f7a8c4" stroke-width="7.5" stroke-linecap="round" filter="url(#crayon)">
+            <line x1="16" y1="16" x2="64" y2="64"/>
+            <line x1="64" y1="16" x2="16" y2="64"/>
+          </g>
+        </svg>`;
+    }
+
+    function svgO() {
+      return `
+        <svg width="74" height="74" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="26" fill="none" stroke="#95cf6e" stroke-width="7.5" stroke-linecap="round" filter="url(#crayon)"/>
+        </svg>`;
+    }
+
+    function initGrid() {
+      gridEl.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const btn = document.createElement("button");
+        btn.className = "cell";
+        btn.onclick = () => onCellClick(i);
+        gridEl.appendChild(btn);
+      }
+    }
+
+    function render() {
+      const btns = gridEl.querySelectorAll(".cell");
+      board.forEach((v, i) => {
+        btns[i].innerHTML = v === "X" ? svgX() : v === "O" ? svgO() : "";
+        btns[i].classList.toggle("filled", v !== "");
+      });
+    }
+
+    function evaluateBoard(b) {
+      for (const item of WIN_LINES) {
+        const [a, c, d] = item.cells;
+        if (b[a] && b[a] === b[c] && b[a] === b[d]) {
+          return { winner: b[a], line: item };
+        }
+      }
+      if (b.every(x => x !== "")) return { winner: "draw", line: null };
+      return null;
+    }
+
+    function onCellClick(idx) {
+      if (finished || board[idx] !== "") return;
+      const mode = document.getElementById("modeSelect").value;
+      if (mode === "bot" && turn === "O") return;
+
+      placeMark(idx, turn);
+
+      if (!finished && mode === "bot" && turn === "O") {
+        setTimeout(botTurn, 260);
+      }
+    }
+
+    function placeMark(idx, player) {
+      if (finished || board[idx] !== "") return;
+      board[idx] = player;
+      render();
+
+      const res = evaluateBoard(board);
+      if (res) {
+        finished = true;
+        if (res.line) {
+          const [x1, y1, x2, y2] = res.line.coords;
+          strikeEl.setAttribute("x1", x1);
+          strikeEl.setAttribute("y1", y1);
+          strikeEl.setAttribute("x2", x2);
+          strikeEl.setAttribute("y2", y2);
+          strikeEl.setAttribute("stroke", res.winner === "X" ? "#f7a8c4" : "#95cf6e");
+          strikeEl.setAttribute("visibility", "visible");
+        }
+
+        if (res.winner === "X") {
+          sx++;
+          document.getElementById("sx").textContent = sx;
+          turnTagEl.textContent = "X ชนะ! เย้~";
+          chatThemEl.textContent = "แง แพ้เฉยเลย เดี๋ยวเลี้ยงชีสเค้ก!";
+          chatMeEl.textContent = "เย้! จัดชีสเค้กมาเยอะๆ เลยนะ 😋";
+        } else if (res.winner === "O") {
+          so++;
+          document.getElementById("so").textContent = so;
+          turnTagEl.textContent = "O ชนะ! wleee~";
+          chatThemEl.textContent = "yang kalah beliin cheesecake!";
+          chatMeEl.textContent = "yahh, aku kalah 😭";
+        } else {
+          sd++;
+          document.getElementById("sd").textContent = sd;
+          turnTagEl.textContent = "เสมอกัน! หารครึ่งค่าชีสเค้ก";
+          chatThemEl.textContent = "สูสีมาก รอบหน้าเอาใหม่!";
+          chatMeEl.textContent = "ได้เลย รอบนี้แค่ซ้อมมือ!";
+        }
+        return;
+      }
+
+      turn = player === "X" ? "O" : "X";
+      turnTagEl.textContent = turn === "X" ? "ตาของ X (สีชมพู)" : "ตาของ O (สีเขียว)";
+    }
+
+    function botTurn() {
+      if (finished || turn !== "O") return;
+
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === "") {
+          board[i] = "O";
+          if (evaluateBoard(board)?.winner === "O") {
+            board[i] = "";
+            placeMark(i, "O");
+            return;
+          }
+          board[i] = "";
+        }
+      }
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === "") {
+          board[i] = "X";
+          if (evaluateBoard(board)?.winner === "X") {
+            board[i] = "";
+            placeMark(i, "O");
+            return;
+          }
+          board[i] = "";
+        }
+      }
+      const empties = board.map((v, i) => v === "" ? i : -1).filter(i => i !== -1);
+      if (empties.length > 0) {
+        placeMark(empties[Math.floor(Math.random() * empties.length)], "O");
+      }
+    }
+
+    function resetBoard() {
+      board = Array(9).fill("");
+      turn = "X";
+      finished = false;
+      strikeEl.setAttribute("visibility", "hidden");
+      turnTagEl.textContent = "ตาของ X (สีชมพู)";
+      chatThemEl.textContent = "ใครแพ้เลี้ยงชีสเค้กนะ!";
+      chatMeEl.textContent = "มาดิ ไม่กลัวหรอก!";
+      render();
+    }
+
+    function resetAll() {
+      sx = 0; so = 0; sd = 0;
+      document.getElementById("sx").textContent = "0";
+      document.getElementById("so").textContent = "0";
+      document.getElementById("sd").textContent = "0";
+      resetBoard();
+    }
+
+    initGrid();
+    render();
+  </script>
+</body>
+</html>
